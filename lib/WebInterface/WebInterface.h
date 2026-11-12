@@ -39,4 +39,5 @@ class WebInterface {
         void sendSteeringNeutralValue(int);
         void sendDistance(float);
         void sendMessage(std::string, std::string);
+        void sendEnvironmentalMeasures(const std::vector<Measurement>&);
 };

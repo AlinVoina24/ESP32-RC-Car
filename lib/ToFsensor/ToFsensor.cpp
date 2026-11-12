@@ -1,9 +1,6 @@
 #include <ToFsensor.h>
-#include <Wire.h>
 
 bool ToFsensor::begin() {
-    Wire.begin();
-    Wire.setClock(400000);
 
     this->sensor.setTimeout(100);
 
@@ -13,29 +10,29 @@ bool ToFsensor::begin() {
 
     this->sensor.setDistanceMode(VL53L1X::Short);
 
-    if (!this->sensor.setMeasurementTimingBudget(35000)) {
+    if (!this->sensor.setMeasurementTimingBudget(50000)) {
         return false;
     }
 
-    this->sensor.startContinuous(35);
+    this->sensor.startContinuous(50);
 
     return true;
 }
 
 float ToFsensor::getDistance() {
     if (!sensor.dataReady()) {
-        return -10;
+        return -1;
     }
 
     this->sensor.read(false);
 
     if(this->sensor.timeoutOccurred()) {
-        return -10;
+        return 300.0;
     }
 
     if (this->sensor.ranging_data.range_status != VL53L1X::RangeValid) {
-        return -10;
+        return 300.0;
     }
 
-    return this->sensor.ranging_data.range_mm;
+    return this->sensor.ranging_data.range_mm / 10.0;
 }

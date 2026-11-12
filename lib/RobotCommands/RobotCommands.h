@@ -1,5 +1,7 @@
 #pragma once
 
+#define ENVIRONMENTAL_MEASURES_DONE = 9999999
+
 enum class ErrorTypes {
     UNKNOWN_WEB_INTERFACE_MODE,
 
@@ -8,7 +10,9 @@ enum class ErrorTypes {
 enum class AutonomousState {
   MOVING_FORWARD,
   MOVING_BACKWARD,
-  STOPPING,
+  STOPPING_BEFORE_MEASURING,
+  STOPPING_BEFORE_SCANNING,
+  ENVIRONMENTAL_MEASURE,
   SCANNING,
   STEERING,
   WAIT_FOR_DISTANCE,
@@ -18,6 +22,7 @@ enum class AutonomousState {
 enum class RobotMode {
     MANUAL,
     AUTONOMOUS,
+    ENVIRONMENTAL_MEASURE,
     SHUTDOWN
 };
 
@@ -41,7 +46,8 @@ enum class CommandType {
     BACKWARD_AUTO,
     BRAKE_AUTO,
     STEERING_AUTO_LEFT,
-    STEERING_AUTO_RIGHT, 
+    STEERING_AUTO_RIGHT,
+    ENVIRONMENTAL_MEASURE,
     MANUAL_DRIVE,
     STEERING_TRIMMER,
     RIGHT_LEFT_DISTANCES,
@@ -77,4 +83,21 @@ enum class ScanningState {
     SCANNING_LEFT,
     SCANNING_RIGHT,
     READY
+};
+
+enum class MeasurementTypes {
+    TEMPERATURE,
+    HUMIDITY,
+    AQI,
+    TVOC,
+    ECO2,
+    PM1,
+    PM2_5,
+    PM10,
+    NONE
+};
+
+struct Measurement {
+    MeasurementTypes type;
+    float value;
 };

@@ -74,29 +74,11 @@ powerButton.addEventListener("click", function() {
 
 /*  Write and download data file. Download button */
 
-let data = "time,distance\n";
+let data = "time,distance,autoState\n";
 
-const addMeasurementsToFile = (time, distance) => {
-    data += `${time},${distance}\n`;
+const addMeasurementsToFile = (time, distance, autoState) => {
+    data += `${time},${distance},${autoState}\n`;
 }
-
-const downloadFile = () => {
-    const blob = new Blob([data], {type: "text/csv"});
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = "measurements.csv";
-    a.click();
-
-    URL.revokeObjectURL(blob);
-}
-
-const downloadButton = document.getElementById("downloadButton");
-
-downloadButton.addEventListener("click", () => {
-    downloadFile();
-})
 
 /* Change mode button */
 
@@ -149,8 +131,8 @@ const changeNeutralValue = (val) => {
 
 /* Graph */
 
-const canvas = document.getElementById("distanceGraph");
-const ctx = canvas.getContext("2d");
+const canvas_distanceGraph = document.getElementById("distanceGraph");
+const ctx = canvas_distanceGraph.getContext("2d");
 
 const margin = {
     left: 45,
@@ -162,11 +144,11 @@ const margin = {
 const maxDistance = 300;
 const timeWindow = 20;
 
-let graphWidth = canvas.width - margin.left - margin.right;
-let graphHeight = canvas.height - margin.top - margin.bottom;
+let graphWidth = canvas_distanceGraph.width - margin.left - margin.right;
+let graphHeight = canvas_distanceGraph.height - margin.top - margin.bottom;
 
 const distanceToY = (distance) => {
-    return canvas.height - margin.bottom - (distance / maxDistance) * graphHeight;
+    return canvas_distanceGraph.height - margin.bottom - (distance / maxDistance) * graphHeight;
 }
 
 const timeToX = (time) => {
@@ -176,7 +158,7 @@ const timeToX = (time) => {
 let measurements = [];
 
 const clearGraph = () => {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, canvas_distanceGraph.width, canvas_distanceGraph.height);
 }
 
 const drawAxes = () => {
@@ -190,13 +172,13 @@ const drawAxes = () => {
 
     ctx.lineTo(
         margin.left,
-        canvas.height - margin.bottom
+        canvas_distanceGraph.height - margin.bottom
     );
 
     // axa X
     ctx.lineTo(
-        canvas.width - margin.right,
-        canvas.height - margin.bottom
+        canvas_distanceGraph.width - margin.right,
+        canvas_distanceGraph.height - margin.bottom
     );
 
     ctx.strokeStyle = "black";
@@ -222,7 +204,7 @@ const drawGrid = () => {
         ctx.beginPath();
         ctx.moveTo(margin.left, y);
         ctx.lineTo(
-        canvas.width - margin.right,
+        canvas_distanceGraph.width - margin.right,
         y
         );
 
@@ -276,7 +258,7 @@ const drawGrid = () => {
 
         ctx.lineTo(
         x,
-        canvas.height - margin.bottom
+        canvas_distanceGraph.height - margin.bottom
         );
 
         ctx.strokeStyle = "#eeeeee";
@@ -287,12 +269,12 @@ const drawGrid = () => {
 
         ctx.moveTo(
         x,
-        canvas.height - margin.bottom
+        canvas_distanceGraph.height - margin.bottom
         );
 
         ctx.lineTo(
         x,
-        canvas.height - margin.bottom + 5
+        canvas_distanceGraph.height - margin.bottom + 5
         );
 
         ctx.strokeStyle = "black";
@@ -304,7 +286,7 @@ const drawGrid = () => {
         ctx.fillText(
         time + " s",
         x,
-        canvas.height - margin.bottom + 8
+        canvas_distanceGraph.height - margin.bottom + 8
         );
     }
 }
@@ -421,8 +403,8 @@ const changeMode = (mode) => {
         stateDisplay.classList.remove("none");
 
         graphWrapper.classList.remove("gap");
-        canvas.classList.remove("manual-mode-size");
-        canvas.classList.add("auto-mode-size");
+        canvas_distanceGraph.classList.remove("manual-mode-size");
+        canvas_distanceGraph.classList.add("auto-mode-size");
         drawGraph();
     } else if (mode === "MANUAL") {
         steeringCursor.classList.remove("none");
@@ -439,8 +421,8 @@ const changeMode = (mode) => {
         stateScreen.innerHTML = currentAutonomousState.replaceAll("_", "_<wbr>");
 
         graphWrapper.classList.add("gap");
-        canvas.classList.remove("auto-mode-size");
-        canvas.classList.add("manual-mode-size");
+        canvas_distanceGraph.classList.remove("auto-mode-size");
+        canvas_distanceGraph.classList.add("manual-mode-size");
         drawGraph();
     } else {
         console.err("Unknown mode in changeMode()");
@@ -463,7 +445,7 @@ const sensorData = (distance) => {
         measurements.shift();
     }
     
-    addMeasurementsToFile(time, distance);
+    addMeasurementsToFile(time, distance, currentAutonomousState);
     updateGraph();
 }
 
@@ -477,6 +459,51 @@ const displayAutonomousState = (state) => {
 
     stateScreen.innerHTML = state.replaceAll("_", "_<wbr>");
 }
+
+/* Fisierul cu date despre mediu */
+
+const environmentalData = [];
+
+const saveEnvironmentalData = (measurements) => {
+    environmentalData.push({
+        "timestamp": performance.now() / 1000,
+        measurements
+    });
+}
+
+const downloadFile = () => {
+    const blob = new Blob([data], {type: "text/csv"});
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = "Distance_Measurements.csv";
+    a.click();
+
+    URL.revokeObjectURL(url);
+
+    const json = JSON.stringify(
+        environmentalData,
+        null,
+        4
+    );
+
+    const blob2 = new Blob([json], {type: "application/json"});
+    const url2 = URL.createObjectURL(blob2);
+
+    const b = document.createElement('a');
+    b.href = url2;
+    b.download = "Environmental_Measurements.json";
+    b.click();
+
+    URL.revokeObjectURL(url2);
+}
+
+const downloadButton = document.getElementById("downloadButton");
+
+downloadButton.addEventListener("click", () => {
+    downloadFile();
+})
 
 /* WebSocket */
 
@@ -493,5 +520,7 @@ ws.onmessage = (event) => {
         displayAutonomousState(msg.state);
     } else if (msg.event === "changeMode") {
         changeMode(msg.mode);
+    } else if (msg.event === "environmentalData") {
+        saveEnvironmentalData(msg.measurements);
     }
 }

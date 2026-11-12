@@ -1,9 +1,10 @@
 #include <Robot.h>
 
-Robot::Robot(MotorControl& motorsRef, Scanner& scannerRef, WebInterface& webRef, AutonomousControl& autoRef):
+Robot::Robot(MotorControl& motorsRef, Scanner& scannerRef, EnvironmentalMeasureStation& enMeasureStationRef, WebInterface& webRef, AutonomousControl& autoRef):
 
     motors(motorsRef),
     scanner(scannerRef),
+    enMeasureStation(enMeasureStationRef),
     webInt(webRef),
     autonomousControl(autoRef)
 
@@ -29,6 +30,8 @@ void Robot::reset() {
 
     this->scanner.resetScanning();
     this->scanner.resetSensorFilter();
+
+    this->enMeasureStation.resetStation();
 
     this->autonomousControl.resetState();
 
@@ -127,6 +130,19 @@ void Robot::startRobot() {
 }
 
 void Robot::update() {
+    bool measurementsDone = false;
+
+    if (this->mode == RobotMode::ENVIRONMENTAL_MEASURE) {
+        if (this->enMeasureStation.readNextSensor()) {
+            std::vector<Measurement> measurements = this->enMeasureStation.getMeasurements();
+
+            this->webInt.sendEnvironmentalMeasures(measurements);
+            this->mode = RobotMode::AUTONOMOUS;
+
+            measurementsDone = true;
+        }
+    }
+
     if (this->mode != RobotMode::AUTONOMOUS || this->autonomousControl.getState() != AutonomousState::SCANNING) {
         if (this->scanner.update()) {
             this->webInt.sendDistance(this->scanner.getFilteredDistance());
@@ -175,7 +191,7 @@ void Robot::update() {
 
             } 
         } else {
-            RobotCommands command = this->autonomousControl.obstacleAvoidance(this->scanner.getFilteredDistance());
+            RobotCommands command = this->autonomousControl.obstacleAvoidance(this->scanner.getFilteredDistance(), measurementsDone);
             if (this->isCommandValid(command) && command.type != latestAutonomousCommand.type) {
                 this->commandQueue.push(command);
                 latestAutonomousCommand = command;
@@ -267,6 +283,11 @@ void Robot::executeCommand(const RobotCommands& command) {
         case CommandType::STEERING_AUTO_RIGHT:
             this->motors.steeringRight();
             this->motors.forward();
+            break;
+
+        case CommandType::ENVIRONMENTAL_MEASURE:
+            this->mode = RobotMode::ENVIRONMENTAL_MEASURE;
+            this->enMeasureStation.resetStation();
             break;
 
         case CommandType::MANUAL_DRIVE:

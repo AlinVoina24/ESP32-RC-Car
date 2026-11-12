@@ -4,6 +4,7 @@
 
 #include <MotorControl.h>
 #include <Scanner.h>
+#include <EnvironmentalMeasureStation.h>
 #include <WebInterface.h>
 #include <AutonomousControl.h>
 #include <RobotCommands.h>
@@ -15,6 +16,7 @@ class Robot {
     private:
         MotorControl& motors;
         Scanner& scanner;
+        EnvironmentalMeasureStation& enMeasureStation;
         WebInterface& webInt;
         AutonomousControl&  autonomousControl;
 
@@ -41,7 +43,7 @@ class Robot {
         void executeCommand(const RobotCommands&);
     
     public:
-        Robot(MotorControl&, Scanner&, WebInterface&, AutonomousControl&);
+        Robot(MotorControl&, Scanner&, EnvironmentalMeasureStation&, WebInterface&, AutonomousControl&);
 
         void startRobot();
         void update();

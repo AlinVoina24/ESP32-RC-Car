@@ -2,7 +2,7 @@
 
 #include <DistanceFilter.h>
 
-class NoFitler : public DistanceFilter {
+class NoFilter : public DistanceFilter {
     public:
         float filterMeasurement(float measurement) override {
             return measurement;

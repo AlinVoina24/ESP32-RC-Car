@@ -4,5 +4,7 @@ lib/Environments/testing_env.h
 lib/Environments/testing_env.cpp
 lib/ModeManager
 lib/RemoteControl
-lib/UltraSounds
+lib/HallSensor
+lib/Speedometer
+
 .pio

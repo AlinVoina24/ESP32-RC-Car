@@ -263,3 +263,32 @@ void WebInterface::sendMessage(std::string event, std::string msg) {
 
     this->webSocket.sendTXT(this->activeUser, buff);
 }
+
+void WebInterface::sendEnvironmentalMeasures(const std::vector<Measurement>& measurements){
+    if (this->activeUser == -1) {
+        return;
+    }
+
+    JsonDocument doc;
+
+    doc["event"] = "environmentalData";
+    doc["timestamp"] = 0;
+
+    JsonArray array = doc["measurements"].to<JsonArray>();
+
+    for (const Measurement& measurement : measurements) {
+        if (measurement.type == MeasurementTypes::NONE) {
+            continue;
+        }
+
+        JsonObject object = array.add<JsonObject>();
+
+        object["type"] = measurementTypeToString(measurement.type);
+        object["value"] = measurement.value;
+    }
+
+    String buff;
+    serializeJson(doc, buff);
+
+    this->webSocket.sendTXT(this->activeUser, buff);
+}

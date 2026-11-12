@@ -1,14 +1,18 @@
 #pragma once
 
-#include <MotorControl.h>
 #include <RobotCommands.h>
+
+#include <Arduino.h>
 
 class AutonomousControl {
     private:
         AutonomousState state = AutonomousState::WAIT_FOR_DISTANCE;
 
+        unsigned long lastEnvironmentalMeasureTime = millis();
         unsigned long steeringStartTime;
         unsigned long stopingStartTime;
+
+        AutonomousState lastStateBeforeEnvironmentalMeasure;
 
     public:
         AutonomousControl() = default;

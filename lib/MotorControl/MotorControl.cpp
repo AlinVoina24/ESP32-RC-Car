@@ -49,12 +49,12 @@ void MotorControl::setToNeutral() {
 }
 
 void MotorControl::forward() {
-    this->throttleVal = this->normaliseThrottleVal(1650);
+    this->throttleVal = this->normaliseThrottleVal(1615);
     this->throttle.writeMicroseconds(this->throttleVal);
 }
 
 void MotorControl::backward() {
-    this->throttleVal = this->normaliseThrottleVal(1350);
+    this->throttleVal = this->normaliseThrottleVal(1385);
     this->throttle.writeMicroseconds(this->throttleVal);
 }
 

@@ -17,9 +17,9 @@ bool Scanner::update() {
     unsigned long now = millis();
 
     if (this->distance < 0) {
-        float rawDistance = this->sensor.getDistance() / 10;
+        float rawDistance = this->sensor.getDistance();
         if (rawDistance < 0) {
-            return true;
+            return false;
         }
 
         this->distance = this->filter.filterMeasurement(rawDistance);
@@ -28,7 +28,7 @@ bool Scanner::update() {
     }
 
     if (now - this->lastSampleTime >= this->sampleTimePeriod) {
-        float rawDistance = this->sensor.getDistance() / 10;
+        float rawDistance = this->sensor.getDistance();
         if (rawDistance < 0) {
             return true;
         }

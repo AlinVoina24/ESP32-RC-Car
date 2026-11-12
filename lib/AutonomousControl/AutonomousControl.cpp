@@ -1,7 +1,7 @@
 #include <AutonomousControl.h>
 #include <RobotCommands.h>
 
-RobotCommands AutonomousControl::obstacleAvoidance(float forwardDistance, float leftDistance, float rightDistance) {
+RobotCommands AutonomousControl::obstacleAvoidance(float forwardDistance, float leftDistance, float rightDistance, bool measurementsDone) {
     RobotCommands command{};
     command.source = CommandSource::AUTONOMOUS;
     command.scope = CommandScope::AUTONOMOUS;
@@ -13,7 +13,9 @@ RobotCommands AutonomousControl::obstacleAvoidance(float forwardDistance, float 
                 if (forwardDistance > 70) {
                     command.type = CommandType::FORWARD_AUTO;
                     this->state = AutonomousState::MOVING_FORWARD;
-                } else if (forwardDistance <= 70) {
+                } else if (forwardDistance <= 70 && forwardDistance > 60) {
+                    //inca asteptam
+                } else if (forwardDistance <= 60) {
                     command.type = CommandType::BACKWARD_AUTO;
                     this->state = AutonomousState::MOVING_BACKWARD;
                 }
@@ -22,20 +24,32 @@ RobotCommands AutonomousControl::obstacleAvoidance(float forwardDistance, float 
             }
             break;
 
-        case AutonomousState::MOVING_FORWARD:
+        case AutonomousState::MOVING_FORWARD: {
             if (forwardDistance < 0) {
                 command.type = CommandType::BRAKE_AUTO;
                 this->state = AutonomousState::WAIT_FOR_DISTANCE;
                 break;
             }
 
-            if (forwardDistance <= 70) {
+            if (forwardDistance <= 60) {
                 command.type = CommandType::BRAKE_AUTO;
                 this->state = AutonomousState::MOVING_BACKWARD;
-            } else {
-                command.type = CommandType::FORWARD_AUTO;
+            } else if (forwardDistance > 60 && forwardDistance <= 70) {
+                // aici voi da comanda de incetinire dupa ce implementez vitezometrul si voi avea viteze mai mari 
+            } else if (forwardDistance > 70){
+                unsigned long now = millis();
+
+                if (now - this->lastEnvironmentalMeasureTime >= 30000) {
+                    this->lastEnvironmentalMeasureTime = now;
+                    command.type = CommandType::BRAKE_AUTO;
+                    this->state = AutonomousState::STOPPING_BEFORE_MEASURING;
+                    this->stopingStartTime = millis();
+                } else {
+                    command.type = CommandType::FORWARD_AUTO;
+                }
             }
             break;
+        }
         
         case AutonomousState::MOVING_BACKWARD:
             if (forwardDistance < 0) {
@@ -44,16 +58,18 @@ RobotCommands AutonomousControl::obstacleAvoidance(float forwardDistance, float 
                 break;
             }
 
-            if (forwardDistance < 100) {
+            if (forwardDistance <= 60) {
                 command.type = CommandType::BACKWARD_AUTO;
-            } else {
+            } else if (forwardDistance > 60 && forwardDistance <= 70) {
+                // aici voi da comanda de incetinire dupa ce implementez vitezometrul si voi avea viteze mai mari 
+            } else if (forwardDistance > 70){
                 command.type = CommandType::BRAKE_AUTO;
-                this->state = AutonomousState::STOPPING;
+                this->state = AutonomousState::STOPPING_BEFORE_SCANNING;
                 this->stopingStartTime = millis();
             }
             break;
 
-        case AutonomousState::STOPPING: {
+        case AutonomousState::STOPPING_BEFORE_SCANNING: {
             unsigned long now = millis();
 
             if (now - this->stopingStartTime >= 1000) {
@@ -89,13 +105,32 @@ RobotCommands AutonomousControl::obstacleAvoidance(float forwardDistance, float 
         
         case AutonomousState::STEERING: {
             unsigned long now = millis();
-            if (now - this->steeringStartTime >= 1000) {
+            if (now - this->steeringStartTime >= 1100) {
                 command.type = CommandType::FORWARD_AUTO;
                 this->state = AutonomousState::MOVING_FORWARD;
             }
             
             break;
         }
+
+        case AutonomousState::STOPPING_BEFORE_MEASURING: {
+            unsigned long now = millis();
+
+            if (now - this->stopingStartTime >= 1000) {
+                command.type = CommandType::ENVIRONMENTAL_MEASURE;
+                this->state = AutonomousState::ENVIRONMENTAL_MEASURE;
+            } else {
+                command.type = CommandType::NONE;
+            }
+            break;
+        }
+
+        case AutonomousState::ENVIRONMENTAL_MEASURE:
+            if (measurementsDone) {
+                this->state = AutonomousState::MOVING_FORWARD;
+            }
+
+            break;
 
         default:
         //nu stiu ce sa scriu aici
