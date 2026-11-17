@@ -2,11 +2,11 @@
 
 #include <EnvironmentalSensor.h>
 
-#include <ScioSense_ENS16x.h>
+#include <SparkFun_ENS160.h>
 
 class ENS160Sensor : public EnvironmentalSensor {
     private: 
-        ENS160 ens160;
+        SparkFun_ENS160 ens160;
 
         uint8_t aqi = 0;
         uint16_t tvoc = 0;

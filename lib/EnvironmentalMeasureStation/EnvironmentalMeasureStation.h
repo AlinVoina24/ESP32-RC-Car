@@ -15,7 +15,8 @@ class EnvironmentalMeasureStation {
     public:
         EnvironmentalMeasureStation(EnvironmentalSensor**, int);
 
-        void startMeasuring();
+        void startStation();
+        void resetStation();
 
         bool readNextSensor();
         std::vector<Measurement> getMeasurements();

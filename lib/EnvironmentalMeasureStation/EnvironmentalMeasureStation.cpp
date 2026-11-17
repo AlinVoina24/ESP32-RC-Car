@@ -6,6 +6,12 @@ EnvironmentalMeasureStation::EnvironmentalMeasureStation(EnvironmentalSensor** s
 {
 }
 
+void EnvironmentalMeasureStation::startStation() {
+    for (int i = 0; i < this->sensorCount; i++) {
+        this->sensors[i]->begin();
+    }
+}
+
 void EnvironmentalMeasureStation::resetStation() {
     this->measurements.clear();
     this->sensorIndex = 0;

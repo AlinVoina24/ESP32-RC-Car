@@ -13,9 +13,7 @@ RobotCommands AutonomousControl::obstacleAvoidance(float forwardDistance, float 
                 if (forwardDistance > 70) {
                     command.type = CommandType::FORWARD_AUTO;
                     this->state = AutonomousState::MOVING_FORWARD;
-                } else if (forwardDistance <= 70 && forwardDistance > 60) {
-                    //inca asteptam
-                } else if (forwardDistance <= 60) {
+                } else if (forwardDistance <= 70) {
                     command.type = CommandType::BACKWARD_AUTO;
                     this->state = AutonomousState::MOVING_BACKWARD;
                 }
@@ -127,7 +125,7 @@ RobotCommands AutonomousControl::obstacleAvoidance(float forwardDistance, float 
 
         case AutonomousState::ENVIRONMENTAL_MEASURE:
             if (measurementsDone) {
-                this->state = AutonomousState::MOVING_FORWARD;
+                this->state = AutonomousState::WAIT_FOR_DISTANCE;
             }
 
             break;

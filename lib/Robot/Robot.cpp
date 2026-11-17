@@ -44,6 +44,7 @@ void Robot::startWifiConnection() {
     WiFi.begin(this->ssid, this->pass);
 
     while (WiFi.status() != WL_CONNECTED) {
+        Serial.print(WiFi.status());
         delay(500);
     }
 }
@@ -124,6 +125,7 @@ bool Robot::isCommandValid(const RobotCommands& command) {
 void Robot::startRobot() {
     this->motors.setToNeutral();
     this->scanner.startScanner();
+    this->enMeasureStation.startStation();
 
     this->startWifiConnection();
     this->webInt.initializeWebConnection();
@@ -191,7 +193,7 @@ void Robot::update() {
 
             } 
         } else {
-            RobotCommands command = this->autonomousControl.obstacleAvoidance(this->scanner.getFilteredDistance(), measurementsDone);
+            RobotCommands command = this->autonomousControl.obstacleAvoidance(this->scanner.getFilteredDistance(), -1, -1, measurementsDone);
             if (this->isCommandValid(command) && command.type != latestAutonomousCommand.type) {
                 this->commandQueue.push(command);
                 latestAutonomousCommand = command;

@@ -1,13 +1,13 @@
 #include <ENS160Sensor.h>
 
 bool ENS160Sensor::begin() {
-    this->ens160.begin(&Wire, 0x52);
-
-    if (!this->ens160.init()) {
+    if (!this->ens160.begin(Wire, ENS160_ADDRESS_HIGH)) {
         return false;
     }
 
-    this->ens160.startStandardMeasure();
+    if (!this->ens160.setOperatingMode(SFE_ENS160_STANDARD)) {
+        return false;
+    }
     
     return true;
 }
@@ -21,19 +21,13 @@ bool ENS160Sensor::read() {
         return false;
     }
 
-    this->ens160.wait();
-
-    if (this->ens160.update() != RESULT_OK) {
+    if(!this->ens160.checkDataStatus()) {
         return false;
     }
 
-    if (!this->ens160.hasNewData()) {
-        return false;
-    }
-
-    this->aqi = this->ens160.getAirQualityIndex_UBA();
-    this->tvoc = this->ens160.getTvoc();
-    this->eCO2 = this->ens160.getEco2();
+    this->aqi = this->ens160.getAQI();
+    this->tvoc = this->ens160.getTVOC();
+    this->eCO2 = this->ens160.getECO2();
 
     this->measurementPending = false;
 
