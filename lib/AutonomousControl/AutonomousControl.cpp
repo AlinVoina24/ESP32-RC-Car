@@ -37,11 +37,11 @@ RobotCommands AutonomousControl::obstacleAvoidance(float forwardDistance, float 
             } else if (forwardDistance > 70){
                 unsigned long now = millis();
 
-                if (now - this->lastEnvironmentalMeasureTime >= 30000) {
+                if (now - this->lastEnvironmentalMeasureTime >= 15000) {
                     this->lastEnvironmentalMeasureTime = now;
                     command.type = CommandType::BRAKE_AUTO;
                     this->state = AutonomousState::STOPPING_BEFORE_MEASURING;
-                    this->stopingStartTime = millis();
+                    this->stoppingStartTime = now;
                 } else {
                     command.type = CommandType::FORWARD_AUTO;
                 }
@@ -63,14 +63,14 @@ RobotCommands AutonomousControl::obstacleAvoidance(float forwardDistance, float 
             } else if (forwardDistance > 70){
                 command.type = CommandType::BRAKE_AUTO;
                 this->state = AutonomousState::STOPPING_BEFORE_SCANNING;
-                this->stopingStartTime = millis();
+                this->stoppingStartTime = millis();
             }
             break;
 
         case AutonomousState::STOPPING_BEFORE_SCANNING: {
             unsigned long now = millis();
 
-            if (now - this->stopingStartTime >= 1000) {
+            if (now - this->stoppingStartTime >= 1000) {
                 command.type = CommandType::RIGHT_LEFT_DISTANCES;
                 this->state = AutonomousState::SCANNING;
             } else {
@@ -114,7 +114,7 @@ RobotCommands AutonomousControl::obstacleAvoidance(float forwardDistance, float 
         case AutonomousState::STOPPING_BEFORE_MEASURING: {
             unsigned long now = millis();
 
-            if (now - this->stopingStartTime >= 1000) {
+            if (now - this->stoppingStartTime >= 1500) {
                 command.type = CommandType::ENVIRONMENTAL_MEASURE;
                 this->state = AutonomousState::ENVIRONMENTAL_MEASURE;
             } else {

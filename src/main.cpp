@@ -12,12 +12,12 @@
 #include <AutonomousControl.h>
 #include <AHT21Sensor.h>
 #include <ENS160Sensor.h>
+#include <PMS5003.h>
 #include <EnvironmentalMeasureStation.h>
 #include <Robot.h>
 
 MotorControl motors(27, 26);
 
-UltrasonicSensor Hsensor(25, 34);
 ToFsensor Tsensor;
 SensorServo servo(33);
 KalmanFilter kf = KalmanFilter(0.01f, 4.0f);
@@ -30,7 +30,8 @@ AutonomousControl autonomousControl;
 
 AHT21Sensor aht21;
 ENS160Sensor ens160;
-EnvironmentalSensor* sensors[] = {&aht21, &ens160};
+PMS5003 pms5003(34, 17);
+EnvironmentalSensor* sensors[] = {&aht21, &ens160, &pms5003};
 EnvironmentalMeasureStation enStation(sensors, sizeof(sensors) / sizeof(sensors[0]));
 
 Robot robot(motors, scanner, enStation, webInt, autonomousControl);

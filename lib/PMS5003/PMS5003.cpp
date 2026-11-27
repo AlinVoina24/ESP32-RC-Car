@@ -1,12 +1,24 @@
 #include <PMS5003.h>
 
-PMS5003::PMS5003(Stream& Serial):
-    pms(Serial)
+PMS5003::PMS5003(int RXpin, int TXpin):
+    serial(2),
+    pms(serial),
+    RXpin(RXpin),
+    TXpin(TXpin)
 {
 }
 
 bool PMS5003::begin() {
+    this->serial.begin(
+        9600,
+        SERIAL_8N1,
+        this->RXpin,
+        this->TXpin
+    );
+
     this->pms.passiveMode();
+
+    return true;
 }
 
 void PMS5003::requestMeasurement() {

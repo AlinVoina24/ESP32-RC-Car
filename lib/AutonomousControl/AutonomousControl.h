@@ -10,7 +10,7 @@ class AutonomousControl {
 
         unsigned long lastEnvironmentalMeasureTime = millis();
         unsigned long steeringStartTime;
-        unsigned long stopingStartTime;
+        unsigned long stoppingStartTime;
 
         AutonomousState lastStateBeforeEnvironmentalMeasure;
 

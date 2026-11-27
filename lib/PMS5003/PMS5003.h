@@ -2,18 +2,23 @@
 
 #include <EnvironmentalSensor.h>
 
+#include <Arduino.h>
 #include <PMS.h>
 
 class PMS5003: public EnvironmentalSensor {
     private:
+        HardwareSerial serial;
+
         PMS pms;
         PMS::DATA data;
 
+        int RXpin;
+        int TXpin;
+
         int measurementsCount = 3;
-        bool measurementPending = false;
 
     public:
-        PMS5003(Stream&);
+        PMS5003(int, int);
 
         bool begin() override;
         void requestMeasurement() override;
