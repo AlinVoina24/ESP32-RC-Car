@@ -17,7 +17,7 @@ class AutonomousControl {
     public:
         AutonomousControl() = default;
         
-        RobotCommands obstacleAvoidance(float forwardDistance = -1, float leftDistance = -1, float rightDistance = -1, bool measurementsDone = false);
+        RobotCommands obstacleAvoidance(float forwardDistance = -1, float leftDistance = -1, float rightDistance = -1, bool steeringDone = false, bool measurementsDone = false);
         AutonomousState getState();
 
         void resetState();

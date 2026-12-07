@@ -3,6 +3,8 @@
 #include <queue>
 
 #include <MotorControl.h>
+#include <DirectionControl.h>
+#include <AutoSteering.h>
 #include <Scanner.h>
 #include <EnvironmentalMeasureStation.h>
 #include <WebInterface.h>
@@ -14,11 +16,13 @@
 
 class Robot {
     private:
-        MotorControl& motors;
+        MotorControl& motor;
+        DirectionControl& direction;
+        AutoSteering& autoSteering;
         Scanner& scanner;
         EnvironmentalMeasureStation& enMeasureStation;
         WebInterface& webInt;
-        AutonomousControl&  autonomousControl;
+        AutonomousControl& autonomousControl;
 
         RobotMode mode = RobotMode::SHUTDOWN;
         AutonomousState lastState = AutonomousState::NONE;
@@ -43,7 +47,7 @@ class Robot {
         void executeCommand(const RobotCommands&);
     
     public:
-        Robot(MotorControl&, Scanner&, EnvironmentalMeasureStation&, WebInterface&, AutonomousControl&);
+        Robot(MotorControl&, DirectionControl&, AutoSteering&,  Scanner&, EnvironmentalMeasureStation&, WebInterface&, AutonomousControl&);
 
         void startRobot();
         void update();

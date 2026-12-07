@@ -1,8 +1,10 @@
 #include <Robot.h>
 
-Robot::Robot(MotorControl& motorsRef, Scanner& scannerRef, EnvironmentalMeasureStation& enMeasureStationRef, WebInterface& webRef, AutonomousControl& autoRef):
+Robot::Robot(MotorControl& motorsRef, DirectionControl& directionRef, AutoSteering& autoSteeringRef, Scanner& scannerRef, EnvironmentalMeasureStation& enMeasureStationRef, WebInterface& webRef, AutonomousControl& autoRef):
 
-    motors(motorsRef),
+    motor(motorsRef),
+    direction(directionRef),
+    autoSteering(autoSteeringRef),
     scanner(scannerRef),
     enMeasureStation(enMeasureStationRef),
     webInt(webRef),
@@ -26,7 +28,8 @@ void Robot::clearCommandsQueue() {
 }
 
 void Robot::reset() {
-    this->motors.setToNeutral();
+    this->motor.setToNeutral();
+    this->direction.setToNeutral();
 
     this->scanner.resetScanning();
     this->scanner.resetSensorFilter();
@@ -123,7 +126,10 @@ bool Robot::isCommandValid(const RobotCommands& command) {
 }
 
 void Robot::startRobot() {
-    this->motors.setToNeutral();
+    this->motor.setToNeutral();
+    this->direction.setToNeutral();
+    this->autoSteering.begin();
+
     this->scanner.startScanner();
     this->enMeasureStation.startStation();
 
@@ -191,9 +197,17 @@ void Robot::update() {
 
                 this->scanner.resetSensorFilter();
 
-            } 
+            }
+        } else if (this->autonomousControl.getState() == AutonomousState::STEERING) { 
+            if (this->autoSteering.steer()) {
+                RobotCommands command = this->autonomousControl.obstacleAvoidance(this->scanner.getFilteredDistance(), -1, -1, true, measurementsDone);
+                if (this->isCommandValid(command) && command.type != latestAutonomousCommand.type) {
+                    this->commandQueue.push(command);
+                    latestAutonomousCommand = command;
+                }
+            }
         } else {
-            RobotCommands command = this->autonomousControl.obstacleAvoidance(this->scanner.getFilteredDistance(), -1, -1, measurementsDone);
+            RobotCommands command = this->autonomousControl.obstacleAvoidance(this->scanner.getFilteredDistance(), -1, -1, false, measurementsDone);
             if (this->isCommandValid(command) && command.type != latestAutonomousCommand.type) {
                 this->commandQueue.push(command);
                 latestAutonomousCommand = command;
@@ -259,32 +273,32 @@ void Robot::executeCommand(const RobotCommands& command) {
             break;
 
         case CommandType::FORWARD_AUTO:
-            this->motors.steeringNeutral();
-            this->motors.forward();
+            this->direction.steeringNeutral();
+            this->motor.forward();
             break;
 
         case CommandType::BACKWARD_AUTO:
-            this->motors.backward();
+            this->motor.backward();
             break;
 
         case CommandType::BRAKE_AUTO:
-            this->motors.setToNeutral();
+            this->motor.setToNeutral();
             break;
 
         case CommandType::RIGHT_LEFT_DISTANCES:
-            this->motors.setToNeutral();
+            this->motor.setToNeutral();
             this->scanner.scanning();
 
             break;
 
         case CommandType::STEERING_AUTO_LEFT:
-            this->motors.steeringLeft();
-            this->motors.forward();
+            this->autoSteering.setAtarget(60);
+            this->motor.forward();
             break;
 
         case CommandType::STEERING_AUTO_RIGHT:
-            this->motors.steeringRight();
-            this->motors.forward();
+            this->autoSteering.setAtarget(-60);
+            this->motor.forward();
             break;
 
         case CommandType::ENVIRONMENTAL_MEASURE:
@@ -293,13 +307,13 @@ void Robot::executeCommand(const RobotCommands& command) {
             break;
 
         case CommandType::MANUAL_DRIVE:
-            this->motors.setThrottleVal(command.throttleVal);
-            this->motors.setSteeringVal(command.steeringVal);
+            this->motor.setThrottleVal(command.throttleVal);
+            this->direction.setSteeringVal(command.steeringVal);
             break;
 
         case CommandType::STEERING_TRIMMER:
-            this->motors.updateSteeringOffset(command.steeringTrimmPositive);
-            this->webInt.sendSteeringNeutralValue(this->motors.getNeutralSteeringValue());
+            this->direction.updateSteeringOffset(command.steeringTrimmPositive);
+            this->webInt.sendSteeringNeutralValue(this->direction.getNeutralSteeringValue());
             break;
 
         case CommandType::CHANGE_MODE:

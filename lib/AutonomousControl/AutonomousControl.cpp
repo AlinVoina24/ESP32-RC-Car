@@ -1,7 +1,7 @@
 #include <AutonomousControl.h>
 #include <RobotCommands.h>
 
-RobotCommands AutonomousControl::obstacleAvoidance(float forwardDistance, float leftDistance, float rightDistance, bool measurementsDone) {
+RobotCommands AutonomousControl::obstacleAvoidance(float forwardDistance, float leftDistance, float rightDistance, bool steeringDone, bool measurementsDone) {
     RobotCommands command{};
     command.source = CommandSource::AUTONOMOUS;
     command.scope = CommandScope::AUTONOMOUS;
@@ -102,8 +102,7 @@ RobotCommands AutonomousControl::obstacleAvoidance(float forwardDistance, float 
             break;
         
         case AutonomousState::STEERING: {
-            unsigned long now = millis();
-            if (now - this->steeringStartTime >= 1100) {
+            if (steeringDone) {
                 command.type = CommandType::FORWARD_AUTO;
                 this->state = AutonomousState::MOVING_FORWARD;
             }
