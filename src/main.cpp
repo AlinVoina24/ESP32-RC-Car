@@ -4,7 +4,7 @@
 #include <MotorControl.h>
 #include <DirectionControl.h>
 #include <BNO085Sensor.h>
-#include <AutoSteering.h>
+#include <Steering.h>
 #include <UltrasonicSensor.h>
 #include <ToFsensor.h>
 #include <SensorServo.h>
@@ -23,7 +23,7 @@ MotorControl motor(27);
 DirectionControl direction(26);
 
 BNO085Sensor bno085;
-AutoSteering autoSteering(direction, bno085);
+Steering steering(direction, bno085);
 
 ToFsensor Tsensor;
 SensorServo servo(33);
@@ -41,7 +41,7 @@ WebInterface webInt;
 
 AutonomousControl autonomousControl;
 
-Robot robot(motor, direction, autoSteering, scanner, enStation, webInt, autonomousControl);
+Robot robot(motor, steering, scanner, enStation, webInt, autonomousControl);
 
 void setup() {
   Wire.begin(21, 22);

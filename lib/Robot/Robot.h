@@ -4,7 +4,7 @@
 
 #include <MotorControl.h>
 #include <DirectionControl.h>
-#include <AutoSteering.h>
+#include <Steering.h>
 #include <Scanner.h>
 #include <EnvironmentalMeasureStation.h>
 #include <WebInterface.h>
@@ -17,8 +17,7 @@
 class Robot {
     private:
         MotorControl& motor;
-        DirectionControl& direction;
-        AutoSteering& autoSteering;
+        Steering& steering;
         Scanner& scanner;
         EnvironmentalMeasureStation& enMeasureStation;
         WebInterface& webInt;
@@ -47,7 +46,7 @@ class Robot {
         void executeCommand(const RobotCommands&);
     
     public:
-        Robot(MotorControl&, DirectionControl&, AutoSteering&,  Scanner&, EnvironmentalMeasureStation&, WebInterface&, AutonomousControl&);
+        Robot(MotorControl&, Steering&,  Scanner&, EnvironmentalMeasureStation&, WebInterface&, AutonomousControl&);
 
         void startRobot();
         void update();

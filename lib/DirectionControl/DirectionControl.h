@@ -17,10 +17,6 @@ class DirectionControl {
         int getNeutralSteeringValue();
         void setToNeutral();
 
-        void steeringRight();
-        void steeringLeft();
-        void steeringNeutral();
-
         void setSteeringVal(int);
         void updateSteeringOffset(bool);
 };

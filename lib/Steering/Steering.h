@@ -3,7 +3,7 @@
 #include <DirectionControl.h>
 #include <IMUsensor.h>
 
-class AutoSteering {
+class Steering {
     private:
         DirectionControl& direction;
         IMUsensor& imu;
@@ -20,9 +20,17 @@ class AutoSteering {
         float normaliseAngle(float, float, float);
 
     public:
-        AutoSteering(DirectionControl&, IMUsensor&);
+        Steering(DirectionControl&, IMUsensor&);
+
+        int getNeutralValue();
+        void toNeutral();
+
+        void setSteeringValue(int);
+        void steeringOffset(bool);
 
         bool begin();
         bool setAtarget(float);
         bool steer();
+
+        
 };

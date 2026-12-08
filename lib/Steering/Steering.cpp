@@ -1,13 +1,29 @@
-#include <AutoSteering.h>
+#include <Steering.h>
 
-AutoSteering::AutoSteering(DirectionControl& directionRef, IMUsensor& imuRef):
+Steering::Steering(DirectionControl& directionRef, IMUsensor& imuRef):
     direction(directionRef),
     imu(imuRef)
 
 {
 };
 
-bool AutoSteering::begin() {
+int Steering::getNeutralValue() {
+    return this->direction.getNeutralSteeringValue();
+}
+
+void Steering::toNeutral() {
+    this->direction.setToNeutral();
+}
+
+void Steering::setSteeringValue(int val) {
+    this->direction.setSteeringVal(val);
+}
+
+void Steering::steeringOffset(bool positive) {
+    this->direction.updateSteeringOffset(positive);
+}
+
+bool Steering::begin() {
     if(!this->imu.begin()) {
         return false;
     }
@@ -15,7 +31,7 @@ bool AutoSteering::begin() {
     return true;
 }
 
-float AutoSteering::normaliseAngle(float angleVal, float low, float high) {
+float Steering::normaliseAngle(float angleVal, float low, float high) {
     float newAngle = angleVal;
     float k = high - low;
 
@@ -30,7 +46,7 @@ float AutoSteering::normaliseAngle(float angleVal, float low, float high) {
     return newAngle;
 }
 
-bool AutoSteering::setAtarget(float degreesToSteer) {
+bool Steering::setAtarget(float degreesToSteer) {
     float currentDirection = this->imu.getYawInDegrees();
 
     if (isnan(currentDirection)) {
@@ -46,7 +62,7 @@ bool AutoSteering::setAtarget(float degreesToSteer) {
     return true;
 }
 
-bool AutoSteering::steer() {
+bool Steering::steer() {
     float currentDirection = this->imu.getYawInDegrees();
 
     if (isnan(currentDirection)) {

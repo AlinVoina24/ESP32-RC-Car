@@ -28,20 +28,6 @@ void DirectionControl::setToNeutral() {
     this->steering.writeMicroseconds(this->steeringVal);
 }
 
-void DirectionControl::steeringRight() {
-    this->steeringVal = this->normaliseSteeringVal(1900);
-    this->steering.writeMicroseconds(this->steeringVal);
-}
-
-void DirectionControl::steeringLeft() {
-    this->steeringVal = this->normaliseSteeringVal(1100);
-    this->steering.writeMicroseconds(this->steeringVal);
-}
-
-void DirectionControl::steeringNeutral() {
-    this->steering.writeMicroseconds(1500 + this->steeringOffset);
-}
-
 void DirectionControl::setSteeringVal(int bruteNewSteering) {
     this->steeringVal = this->normaliseSteeringVal(bruteNewSteering);
     this->steering.writeMicroseconds(this->steeringVal);
