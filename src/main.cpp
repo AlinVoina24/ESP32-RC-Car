@@ -35,13 +35,15 @@ AHT21Sensor aht21;
 ENS160Sensor ens160;
 PMS5003 pms5003(34, 17);
 EnvironmentalSensor* sensors[] = {&aht21, &ens160, &pms5003};
+
 EnvironmentalMeasureStation enStation(sensors, sizeof(sensors) / sizeof(sensors[0]));
+EnvironmentalMeasureStation emptyEnStation(nullptr, 0);
 
 WebInterface webInt;
 
 AutonomousControl autonomousControl;
 
-Robot robot(motor, steering, scanner, enStation, webInt, autonomousControl);
+Robot robot(motor, steering, scanner, emptyEnStation, webInt, autonomousControl);
 
 void setup() {
   Wire.begin(21, 22);

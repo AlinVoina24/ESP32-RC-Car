@@ -92,7 +92,7 @@ bool Steering::steer() {
     float output = this->Kp * error + this->Ki * this->integral + this->Kd * derivative;
     output = constrain(output, -30.0f, 30.0f);
     float domainDifference = (1500.0f - 1100.0f) / 30.0f;
-    output = output * domainDifference + 1500;
+    output = 1500 - output * domainDifference;
 
     this->direction.setSteeringVal(output);
 
