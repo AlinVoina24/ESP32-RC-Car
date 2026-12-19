@@ -14,6 +14,7 @@
 #include <ENS160Sensor.h>
 #include <PMS5003.h>
 #include <EnvironmentalMeasureStation.h>
+#include <SystemHealthManager.h>
 #include <Robot.h>
 
 MotorControl motors(27, 26);
@@ -34,7 +35,9 @@ PMS5003 pms5003(34, 17);
 EnvironmentalSensor* sensors[] = {&aht21, &ens160, &pms5003};
 EnvironmentalMeasureStation enStation(sensors, sizeof(sensors) / sizeof(sensors[0]));
 
-Robot robot(motors, scanner, enStation, webInt, autonomousControl);
+SystemHealthManager healthManager;
+
+Robot robot(motors, scanner, enStation, webInt, autonomousControl, healthManager);
 
 void setup() {
   Wire.begin(21, 22);

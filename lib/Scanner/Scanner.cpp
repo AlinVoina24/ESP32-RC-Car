@@ -19,6 +19,9 @@ bool Scanner::update() {
     if (this->distance < 0) {
         float rawDistance = this->sensor.getDistance();
         if (rawDistance < 0) {
+            if (this->checkLastSampleTime(now, 400)) {
+                this->distanceSensorNotResponding = true;
+            }
             return false;
         }
 
@@ -30,6 +33,9 @@ bool Scanner::update() {
     if (now - this->lastSampleTime >= this->sampleTimePeriod) {
         float rawDistance = this->sensor.getDistance();
         if (rawDistance < 0) {
+            if (this->checkLastSampleTime(now, 400)) {
+                this->distanceSensorNotResponding = true;
+            }
             return true;
         }
         
@@ -80,6 +86,14 @@ float Scanner::getMedian() {
     }
 
     return this->values[N / 2];
+}
+
+bool Scanner::checkLastSampleTime(unsigned long now, unsigned long upperLimit) {
+    if (now - this->lastSampleTime >= upperLimit) {
+        return true;
+    }
+
+    return false;
 }
 
 bool Scanner::scanning() {
@@ -195,4 +209,16 @@ float Scanner::getLeftDistance() {
     this->leftDistance = -1;
 
     return dist;
+}
+
+HealthStatus Scanner::health() {
+    if (this->sensor.health() == HealthStatus::NO_I2C_CONNECTION_ToF_SENSOR) {
+        return HealthStatus::NO_I2C_CONNECTION_ToF_SENSOR;
+    }
+
+    if (this->distanceSensorNotResponding) {
+        return HealthStatus::DISTANCE_SENSOR_NOT_RESPONDING;
+    }
+
+    return HealthStatus::OK;
 }

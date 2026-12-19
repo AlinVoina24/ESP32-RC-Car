@@ -1,5 +1,10 @@
 #include <ToFsensor.h>
 
+ToFsensor::ToFsensor(I2CBusManager& busManagerRef):
+    busManager(busManagerRef)
+{
+}
+
 bool ToFsensor::begin() {
 
     this->sensor.setTimeout(100);
@@ -35,4 +40,12 @@ float ToFsensor::getDistance() {
     }
 
     return this->sensor.ranging_data.range_mm / 10.0;
+}
+
+HealthStatus ToFsensor::health() {
+    if (!this->busManager.isI2CDeviceAlive(this->sensor.getAddress())) {
+        return HealthStatus::NO_I2C_CONNECTION_ToF_SENSOR;
+    }
+
+    return HealthStatus::OK;
 }

@@ -7,6 +7,7 @@
 #include <EnvironmentalMeasureStation.h>
 #include <WebInterface.h>
 #include <AutonomousControl.h>
+#include <SystemHealthManager.h>
 #include <RobotCommands.h>
 #include <testing_env.h>
 
@@ -19,6 +20,7 @@ class Robot {
         EnvironmentalMeasureStation& enMeasureStation;
         WebInterface& webInt;
         AutonomousControl&  autonomousControl;
+        SystemHealthManager healthManager;
 
         RobotMode mode = RobotMode::SHUTDOWN;
         AutonomousState lastState = AutonomousState::NONE;
@@ -39,11 +41,13 @@ class Robot {
         void startWifiConnection();
         bool isCommandValid(const RobotCommands&);
 
+        void checkRobotHealth();
+
         void processComands();
         void executeCommand(const RobotCommands&);
     
     public:
-        Robot(MotorControl&, Scanner&, EnvironmentalMeasureStation&, WebInterface&, AutonomousControl&);
+        Robot(MotorControl&, Scanner&, EnvironmentalMeasureStation&, WebInterface&, AutonomousControl&, SystemHealthManager&);
 
         void startRobot();
         void update();

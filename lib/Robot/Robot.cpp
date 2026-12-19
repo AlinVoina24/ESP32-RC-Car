@@ -1,12 +1,13 @@
 #include <Robot.h>
 
-Robot::Robot(MotorControl& motorsRef, Scanner& scannerRef, EnvironmentalMeasureStation& enMeasureStationRef, WebInterface& webRef, AutonomousControl& autoRef):
+Robot::Robot(MotorControl& motorsRef, Scanner& scannerRef, EnvironmentalMeasureStation& enMeasureStationRef, WebInterface& webRef, AutonomousControl& autoRef, SystemHealthManager& healthManagerRef):
 
     motors(motorsRef),
     scanner(scannerRef),
     enMeasureStation(enMeasureStationRef),
     webInt(webRef),
-    autonomousControl(autoRef)
+    autonomousControl(autoRef),
+    healthManager(healthManagerRef)
 
 {
 }
@@ -120,6 +121,16 @@ bool Robot::isCommandValid(const RobotCommands& command) {
     }
 
     return true;
+}
+
+void Robot::checkRobotHealth() {
+    HealthStatus scannerHealth = this->healthManager.checkComponentHealth(this->scanner);
+
+    if (scannerHealth != HealthStatus::OK) {
+        // fa ceva in privinta asta
+    }
+
+    // acelasi lucru si pentru toate celelalte componente majore din robot
 }
 
 void Robot::startRobot() {

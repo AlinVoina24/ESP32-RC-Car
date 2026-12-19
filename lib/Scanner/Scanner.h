@@ -1,11 +1,12 @@
 #pragma once
 
+#include <RobotComponent.h>
 #include <DistanceSensor.h>
 #include <DistanceFilter.h>
 #include <SensorServo.h>
 #include <RobotCommands.h>
 
-class Scanner {
+class Scanner: public RobotComponent{
     private:
         DistanceSensor& sensor;
         DistanceFilter& filter;
@@ -25,7 +26,10 @@ class Scanner {
         float rightDistance = -1;
         float leftDistance = -1;
 
+        bool distanceSensorNotResponding = false;
+
         float getMedian();
+        bool checkLastSampleTime(unsigned long, unsigned long);
 
     public:
         Scanner(DistanceSensor&, DistanceFilter&, SensorServo&);
@@ -39,4 +43,6 @@ class Scanner {
         void resetScanning();
         float getRightDistance();
         float getLeftDistance();
+
+        HealthStatus health();
 };
