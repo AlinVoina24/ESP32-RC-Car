@@ -197,7 +197,7 @@ void Robot::update() {
                 RobotCommands command = this->autonomousControl.obstacleAvoidance(-1, left, right);
                 if (this->isCommandValid(command)) {
                     this->commandQueue.push(command);
-                    latestAutonomousCommand = command;
+                    this->latestAutonomousCommand = command;
                 }
 
                 this->scanner.resetSensorFilter();
@@ -205,9 +205,9 @@ void Robot::update() {
             } 
         } else {
             RobotCommands command = this->autonomousControl.obstacleAvoidance(this->scanner.getFilteredDistance(), -1, -1, measurementsDone);
-            if (this->isCommandValid(command) && command.type != latestAutonomousCommand.type) {
+            if (this->isCommandValid(command) && command.type != this->latestAutonomousCommand.type) {
                 this->commandQueue.push(command);
-                latestAutonomousCommand = command;
+                this->latestAutonomousCommand = command;
             }
         }
     }

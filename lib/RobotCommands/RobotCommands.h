@@ -2,11 +2,6 @@
 
 #define ENVIRONMENTAL_MEASURES_DONE = 9999999
 
-enum class ErrorTypes {
-    UNKNOWN_WEB_INTERFACE_MODE,
-
-};
-
 enum class AutonomousState {
   MOVING_FORWARD,
   MOVING_BACKWARD,
@@ -35,6 +30,7 @@ enum class CommandScope {
 enum class CommandSource {
     WEB_INTERFACE,
     AUTONOMOUS,
+    SYSTEM_HEALTH_MANAGER
 };
 
 enum class CommandType {

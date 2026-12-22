@@ -6,13 +6,16 @@
 
 #include <VL53L1X.h>
 
-class ToFsensor : public DistanceSensor, public RobotComponent {
+class ToFsensor : public DistanceSensor {
     private:
         VL53L1X sensor;
         I2CBusManager& busManager;
 
         int SDA_pin;
         int SCL_pin;
+
+        unsigned long lastSampleTime = 0;
+        bool checkLastSampleTime(unsigned long now, unsigned long upperLimit);
     
     public:
         ToFsensor(I2CBusManager&);
@@ -20,6 +23,6 @@ class ToFsensor : public DistanceSensor, public RobotComponent {
         bool begin() override;
         float getDistance() override;
 
-        HealthStatus health();
+        void checkComponent() override;
 
 };

@@ -1,10 +1,12 @@
 #pragma once
 
-#include <RobotComponent.h>
+#include <vector>
+
 #include <DistanceSensor.h>
 #include <DistanceFilter.h>
 #include <SensorServo.h>
 #include <RobotCommands.h>
+#include <RobotComponent.h>
 
 class Scanner: public RobotComponent{
     private:
@@ -26,7 +28,8 @@ class Scanner: public RobotComponent{
         float rightDistance = -1;
         float leftDistance = -1;
 
-        bool distanceSensorNotResponding = false;
+        HealthStatus scannerHealth;
+        std::vector<Error> errors;
 
         float getMedian();
         bool checkLastSampleTime(unsigned long, unsigned long);
@@ -44,5 +47,5 @@ class Scanner: public RobotComponent{
         float getRightDistance();
         float getLeftDistance();
 
-        HealthStatus health();
+        void checkComponent() override;
 };

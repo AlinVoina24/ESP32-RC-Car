@@ -19,9 +19,6 @@ bool Scanner::update() {
     if (this->distance < 0) {
         float rawDistance = this->sensor.getDistance();
         if (rawDistance < 0) {
-            if (this->checkLastSampleTime(now, 400)) {
-                this->distanceSensorNotResponding = true;
-            }
             return false;
         }
 
@@ -33,15 +30,14 @@ bool Scanner::update() {
     if (now - this->lastSampleTime >= this->sampleTimePeriod) {
         float rawDistance = this->sensor.getDistance();
         if (rawDistance < 0) {
-            if (this->checkLastSampleTime(now, 400)) {
-                this->distanceSensorNotResponding = true;
-            }
             return true;
         }
         
         if (rawDistance - this->distance < this->MAX_JUMP) {
             this->suspiciousCount = 0;
             this->distance = this->filter.filterMeasurement(rawDistance);
+            this->lastSampleTime = now;
+
             return true;
         } else {
             this->suspiciousCount++;
@@ -49,11 +45,11 @@ bool Scanner::update() {
             if (this->suspiciousCount >= 2) {
                 this->distance = this->filter.filterMeasurement(rawDistance);
                 this->suspiciousCount = 0;
+                this->lastSampleTime = now;
+
                 return true;
             }
         }
-        
-        this->lastSampleTime = now;
     }
     return false;
 }
@@ -211,14 +207,28 @@ float Scanner::getLeftDistance() {
     return dist;
 }
 
-HealthStatus Scanner::health() {
-    if (this->sensor.health() == HealthStatus::NO_I2C_CONNECTION_ToF_SENSOR) {
-        return HealthStatus::NO_I2C_CONNECTION_ToF_SENSOR;
+void Scanner::checkComponent() {
+    bool isComponentOk = true;
+
+    this->sensor.checkComponent();
+    HealthStatus sensorHealth = this->sensor.health();
+
+    this->takeSubsystemErrors(this->sensor.takeErrors());
+
+    if (sensorHealth == HealthStatus::NON_FUNCTIONAL) {
+        this->componentHealth = HealthStatus::NON_FUNCTIONAL;
+
+        isComponentOk = false;
     }
 
-    if (this->distanceSensorNotResponding) {
-        return HealthStatus::DISTANCE_SENSOR_NOT_RESPONDING;
+    if (sensorHealth == HealthStatus::DEGRADED) {
+        this->componentHealth = HealthStatus::DEGRADED;
+
+        isComponentOk = false;
     }
 
-    return HealthStatus::OK;
+    if (isComponentOk) {
+        this->componentHealth = HealthStatus::OK;
+    }
+    
 }
